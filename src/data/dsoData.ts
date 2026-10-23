@@ -1102,5 +1102,105 @@ export const dsoImages: DSOImage[] = [
         description: 'Left crop - the smaller galaxy grouping around NGC 7342, part of the same rich field of galaxies in Pegasus.'
       }
     ]
+  },
+  {
+    id: 'dso-41',
+    title: 'Triangulum Galaxy (M33) - Askar 80PHQ',
+    date: '2026-10-21',
+    shortDescription: 'The Triangulum Galaxy rendered in HaRGB, blending over 10 hours of hydrogen-alpha data with broadband RGB to highlight the bright pink star-forming regions scattered across its spiral arms.',
+    fullDescription: 'The Triangulum Galaxy (Messier 33 or M33) is a spiral galaxy approximately 2.73 million light-years from Earth in the constellation Triangulum. It is the third-largest member of the Local Group of galaxies, which includes the Milky Way, the Andromeda Galaxy, and about 80 other smaller galaxies. M33 has a diameter of about 60,000 light-years, making it about half the size of the Milky Way, and it is one of the most distant permanent objects that can be viewed with the naked eye under good conditions. The galaxy is home to numerous H II star-forming regions, including the enormous NGC 604, one of the largest known. This HaRGB rendition combines 10 hours of hydrogen-alpha data with nearly 8 hours of broadband RGB, weaving the galaxy\'s glowing red star-forming knots through its natural blue spiral arms.',
+    type: 'galaxy',
+    constellation: 'Triangulum',
+    imageUrl: '/img/Astro/M33 HaRGB 10.21.26.jpg',
+    telescope: 'Askar 80PHQ',
+    exposure: '18.2 hours (123×300s Ha + 95×300s RGB)',
+    location: 'Durham, NC',
+    year: 2026,
+    catalogues: [
+      { type: 'messier', number: 33 },
+      { type: 'ngc', number: 598 },
+      { type: 'other', number: 'Triangulum Galaxy' },
+      { type: 'other', number: 'Pinwheel Galaxy' },
+      { type: 'other', number: 'UGC 1117' },
+      { type: 'other', number: 'PGC 5818' }
+    ],
+    processing: 'Captured with ZWO ASI6200MM Pro, ZWO filters (Ha 7nm, RGB), Sky-Watcher EQ6-R Pro mount, ZWO ASIAIR Mini, ZWO EAF, ZWO EFW 7×2″. Guided with ZWO ASI533MM. Processed in PixInsight. Bortle 4.5 sky.',
+    astrobinUrl: 'https://www.astrobin.com/12vmxg/',
+    integration: [
+      { filter: 'H-alpha 7nm', frames: 123, subExposure: '300s', total: '10.3h' },
+      { filter: 'Blue', frames: 35, subExposure: '300s', total: '2.9h' },
+      { filter: 'Green', frames: 30, subExposure: '300s', total: '2.5h' },
+      { filter: 'Red', frames: 30, subExposure: '300s', total: '2.5h' }
+    ]
+  },
+  {
+    id: 'dso-42',
+    title: 'Great Pumpkin Nebula (Sh2-232) - Askar 80PHQ',
+    date: '2026-10-22',
+    shortDescription: 'The largest and faintest of Auriga\'s diffuse nebulae, Sh2-232 earns its "Great Pumpkin" nickname from its rounded, pumpkin-like shape. Rendered in HaRGB.',
+    fullDescription: 'Sh2-232, nicknamed the Great Pumpkin Nebula for its rounded shape in wide-field images, is the largest yet faintest member of a group of diffuse emission nebulae in the constellation Auriga, located roughly 5,800 light-years from Earth. It sits about three degrees northeast of the Flaming Star Nebula (IC 405) and is part of a shared star-forming complex that includes Sh2-235, Sh2-231, and Sh2-233. The nebula is ionized by the giant star HD 37737 and a B0-class companion, and a small planetary nebula (PN G173.5+03.2) is visible near its center. The dark lane of LDN 1525 cuts through the region. This image pairs nearly two hours of hydrogen-alpha data with short RGB exposures for star color, captured EAA-style.',
+    type: 'nebula',
+    constellation: 'Auriga',
+    imageUrl: '/img/Astro/SH 232 HaRGB 10.22.26.jpg',
+    telescope: 'Askar 80PHQ',
+    exposure: '2.7 hours (23×300s Ha + 90×30s RGB)',
+    location: 'Durham, NC',
+    year: 2026,
+    catalogues: [
+      { type: 'sharpless', number: 'Sh2-232' },
+      { type: 'other', number: 'Great Pumpkin Nebula' },
+      { type: 'other', number: 'LDN 1525' },
+      { type: 'other', number: 'PN G173.5+03.2' }
+    ],
+    processing: 'Captured with ZWO ASI6200MM Pro, ZWO filters (Ha 7nm, RGB), Sky-Watcher EQ6-R Pro mount, ZWO ASIAIR Mini, ZWO EAF, ZWO EFW 7×2″. Guided with ZWO ASI533MM. Processed in PixInsight. Bortle 4.5 sky.',
+    astrobinUrl: 'https://www.astrobin.com/9yv5co/',
+    integration: [
+      { filter: 'H-alpha 7nm', frames: 23, subExposure: '300s', total: '1.9h' },
+      { filter: 'Red', frames: 30, subExposure: '30s', total: '0.3h' },
+      { filter: 'Green', frames: 30, subExposure: '30s', total: '0.3h' },
+      { filter: 'Blue', frames: 30, subExposure: '30s', total: '0.3h' }
+    ]
+  },
+  {
+    id: 'dso-43',
+    title: 'Fiddlehead Galaxy (NGC 772) - Askar 80PHQ',
+    date: '2026-10-23',
+    shortDescription: 'A large unbarred spiral galaxy in Aries whose single elongated tidal arm coils around the nucleus like a fiddlehead fern, distorted by its elliptical companion NGC 770.',
+    fullDescription: 'NGC 772, known as the Fiddlehead Galaxy, is an unbarred spiral galaxy approximately 106 million light-years away in the constellation Aries. At roughly 200,000 light-years across - nearly twice the diameter of the Milky Way - it is cataloged as Arp 78 in the Atlas of Peculiar Galaxies. Its distinctive asymmetric shape, with one long developed spiral arm stretching far beyond the others, is the result of gravitational interaction with the nearby dwarf elliptical galaxy NGC 770. The field is also remarkably rich in faint background galaxies of every orientation and color. This HaRGB image combines broadband RGB data with hydrogen-alpha to bring out the pink star-forming regions embedded in the distorted tidal arm.',
+    type: 'galaxy',
+    constellation: 'Aries',
+    imageUrl: '/img/Astro/Fiddlehead HaRGB 10.23.26.jpg',
+    telescope: 'Askar 80PHQ',
+    exposure: '5.4 hours (5×300s Ha + 60×300s RGB)',
+    location: 'Durham, NC',
+    year: 2026,
+    catalogues: [
+      { type: 'ngc', number: 772 },
+      { type: 'ngc', number: 770 },
+      { type: 'other', number: 'Fiddlehead Galaxy' },
+      { type: 'other', number: 'Arp 78' },
+      { type: 'other', number: 'UGC 1466' },
+      { type: 'other', number: 'PGC 7525' }
+    ],
+    processing: 'Captured with ZWO ASI6200MM Pro, ZWO filters (Ha 7nm, RGB), Sky-Watcher EQ6-R Pro mount, ZWO ASIAIR Mini, ZWO EAF, ZWO EFW 7×2″. Guided with ZWO ASI533MM. Processed in PixInsight. Bortle 4.5 sky.',
+    astrobinUrl: 'https://www.astrobin.com/fio11v/',
+    integration: [
+      { filter: 'H-alpha 7nm', frames: 5, subExposure: '300s', total: '0.4h' },
+      { filter: 'Blue', frames: 20, subExposure: '300s', total: '1.7h' },
+      { filter: 'Green', frames: 20, subExposure: '300s', total: '1.7h' },
+      { filter: 'Red', frames: 20, subExposure: '300s', total: '1.7h' }
+    ],
+    crops: [
+      {
+        label: 'Annotated',
+        src: '/img/Astro/annotated/FiddleheadHaRGB1_SkyAnnotFinal.jpg',
+        description: 'Plate-solved annotation - NGC 772 with companion NGC 770 and the dense field of faint background galaxies.'
+      },
+      {
+        label: 'Annotated Grid',
+        src: '/img/Astro/annotated/FiddleheadHaRGB1_SkyAnnotGrid.jpg',
+        description: 'Annotated view with coordinate grid overlay.'
+      }
+    ]
   }
 ];
