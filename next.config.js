@@ -60,6 +60,10 @@ module.exports = {
         source: '/foodtreesubmissions',
         destination: '/api/foodtree/submissions',
       },
+      {
+        source: '/img/:path*',
+        destination: 'https://img.josebarbeito.com/img/:path*',
+      },
     ];
   },
   

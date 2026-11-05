@@ -100,3 +100,6 @@ next-env.d.ts
 *.tsbuildinfo
 Old Files/next-env.d.ts
 /tempFractal/
+
+# Images served from Cloudflare R2 (img.josebarbeito.com); keep local copies untracked
+public/img/
