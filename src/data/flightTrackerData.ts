@@ -59,6 +59,8 @@ export const locations: FlightLocation[] = [
   { key: 'FLR', label: 'Florence (FLR)', lat: 43.7699, lon: 11.2056 },
   { key: 'FCO', label: 'Rome/Fiumicino (FCO)', lat: 41.8003, lon: 12.2389 },
   { key: 'DUB', label: 'Dublin (DUB)', lat: 53.4264, lon: -6.2499 },
+  { key: 'PVG', label: 'Shanghai/Pudong (PVG)', lat: 31.1443, lon: 121.8083 },
+  { key: 'SZX', label: 'Shenzhen/Bao’an (SZX)', lat: 22.6393, lon: 113.8107 },
 ];
 
 const locationMap = new Map(locations.map((l) => [l.key, l]));
@@ -105,6 +107,8 @@ const keywords: Record<string, string[]> = {
   FLR: ['florence'],
   FCO: ['rome'],
   DUB: ['dublin'],
+  PVG: ['pvg', 'shanghai pudong', 'shanghai'],
+  SZX: ['szx', 'shenzhen bao an', 'shenzhen'],
 };
 
 function normalizeName(input: string): string {
@@ -241,6 +245,12 @@ const rawRoutes: { year: number; routes: [string, string][] }[] = [
       ['Catania', 'Florence'],
       ['Rome', 'Dublin'],
       ['Dublin', 'RDU'],
+      // November 2026 China trip: AA802, AA127, ZH9525, AA128, AA1564.
+      ['RDU', 'DFW'],
+      ['DFW', 'PVG'],
+      ['SZX', 'PVG'],
+      ['PVG', 'DFW'],
+      ['DFW', 'RDU'],
     ],
   },
 ];
