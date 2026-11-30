@@ -130,11 +130,10 @@ export default function ImageCompressorPage() {
     tasksRef.current = resetTasks;
 
     const currentOptions = options[format];
+    const pendingTasks = tasksRef.current.filter((t) => t.status === 'pending');
+    let processed = 0;
 
-    for (let i = 0; i < tasksRef.current.length; i++) {
-      const task = tasksRef.current[i];
-      if (task.status !== 'pending') continue;
-
+    const processTask = async (task: FileTask) => {
       setTasks((prev) =>
         prev.map((t) => (t.id === task.id ? { ...t, status: 'processing' } : t))
       );
@@ -155,8 +154,23 @@ export default function ImageCompressorPage() {
         );
       }
 
-      setProgress(Math.round(((i + 1) / tasksRef.current.length) * 100));
-    }
+      processed++;
+      setProgress(Math.round((processed / pendingTasks.length) * 100));
+    };
+
+    const concurrency = Math.min(
+      Math.max(4, navigator.hardwareConcurrency || 4),
+      pendingTasks.length
+    );
+    let nextIndex = 0;
+    const workers = Array.from({ length: concurrency }, async () => {
+      while (nextIndex < pendingTasks.length) {
+        const task = pendingTasks[nextIndex++];
+        await processTask(task);
+      }
+    });
+
+    await Promise.all(workers);
 
     setIsRunning(false);
   }, [isRunning, format, options]);
