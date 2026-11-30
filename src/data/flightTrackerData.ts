@@ -112,6 +112,9 @@ const keywords: Record<string, string[]> = {
 };
 
 function normalizeName(input: string): string {
+  const upper = input.trim().toUpperCase();
+  if (locationMap.has(upper)) return upper;
+
   const lowered = input
     .toLowerCase()
     .replace(/[\u2019']/g, '')
