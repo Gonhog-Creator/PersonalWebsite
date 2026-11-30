@@ -45,7 +45,7 @@ export default function ImageCompressorPage() {
   const [options, setOptions] = useState<FormatOptions>(DEFAULT_OPTIONS);
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
+  const [isZipping, setIsZipping] = useState(false);
   const [zipTooLarge, setZipTooLarge] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const tasksRef = useRef<FileTask[]>([]);
@@ -60,6 +60,14 @@ export default function ImageCompressorPage() {
   );
   const totalCompressedSize = useMemo(
     () => tasks.reduce((sum, t) => sum + (t.result?.compressedSize ?? 0), 0),
+    [tasks]
+  );
+  const doneOriginalSize = useMemo(
+    () =>
+      tasks.reduce(
+        (sum, t) => (t.status === 'done' ? sum + t.file.size : sum),
+        0
+      ),
     [tasks]
   );
   const completedCount = useMemo(
@@ -86,7 +94,6 @@ export default function ImageCompressorPage() {
         status: 'pending' as const,
       })),
     ]);
-    setZipBlob(null);
     setZipTooLarge(false);
   }, []);
 
@@ -104,7 +111,6 @@ export default function ImageCompressorPage() {
 
   const removeTask = useCallback((id: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== id));
-    setZipBlob(null);
     setZipTooLarge(false);
   }, []);
 
@@ -112,7 +118,6 @@ export default function ImageCompressorPage() {
     if (tasksRef.current.length === 0 || isRunning) return;
     setIsRunning(true);
     setProgress(0);
-    setZipBlob(null);
     setZipTooLarge(false);
 
     const resetTasks = tasksRef.current.map((t) =>
@@ -156,7 +161,8 @@ export default function ImageCompressorPage() {
     setIsRunning(false);
   }, [isRunning, format, options]);
 
-  const buildZip = useCallback(async () => {
+  const downloadAll = useCallback(async () => {
+    if (isZipping) return;
     const doneTasks = tasks.filter((t): t is FileTask & { result: CompressedFile } =>
       t.status === 'done' && t.result !== undefined
     );
@@ -168,27 +174,27 @@ export default function ImageCompressorPage() {
       return;
     }
 
-    const zip = new JSZip();
-    for (const task of doneTasks) {
-      zip.file(task.result.outputName, new Uint8Array(task.result.buffer));
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+      for (const task of doneTasks) {
+        zip.file(task.result.outputName, new Uint8Array(task.result.buffer));
+      }
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'compressed-images.zip';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setZipTooLarge(false);
+    } finally {
+      setIsZipping(false);
     }
-
-    const blob = await zip.generateAsync({ type: 'blob' });
-    setZipBlob(blob);
-    setZipTooLarge(false);
-  }, [tasks]);
-
-  const downloadZip = useCallback(() => {
-    if (!zipBlob) return;
-    const url = URL.createObjectURL(zipBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'compressed-images.zip';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }, [zipBlob]);
+  }, [tasks, isZipping]);
 
   const downloadIndividual = useCallback((task: FileTask) => {
     if (!task.result) return;
@@ -212,7 +218,6 @@ export default function ImageCompressorPage() {
         ...prev,
         [fmt]: { ...prev[fmt], [key]: value },
       }));
-      setZipBlob(null);
       setZipTooLarge(false);
     },
     []
@@ -277,7 +282,6 @@ export default function ImageCompressorPage() {
               <Button
                 onClick={() => {
                   setFormat('jpeg');
-                  setZipBlob(null);
                   setZipTooLarge(false);
                 }}
                 variant={format === 'jpeg' ? 'default' : 'outline'}
@@ -288,7 +292,6 @@ export default function ImageCompressorPage() {
               <Button
                 onClick={() => {
                   setFormat('png');
-                  setZipBlob(null);
                   setZipTooLarge(false);
                 }}
                 variant={format === 'png' ? 'default' : 'outline'}
@@ -299,7 +302,6 @@ export default function ImageCompressorPage() {
               <Button
                 onClick={() => {
                   setFormat('webp');
-                  setZipBlob(null);
                   setZipTooLarge(false);
                 }}
                 variant={format === 'webp' ? 'default' : 'outline'}
@@ -418,11 +420,13 @@ export default function ImageCompressorPage() {
               <div className="bg-[#161b22] border border-white/10 rounded-xl px-8 py-8 text-center">
                 <p className="text-xs text-gray-500 !mb-2">Saved</p>
                 <p className={`text-lg font-semibold !mb-0 ${
-                  totalCompressedSize < totalOriginalSize ? 'text-emerald-400' : 'text-red-400'
+                  completedCount > 0 && totalCompressedSize >= doneOriginalSize
+                    ? 'text-red-400'
+                    : 'text-emerald-400'
                 }`}>
-                  {totalOriginalSize > 0
-                    ? formatSavings(totalOriginalSize, totalCompressedSize)
-                    : '0%'}
+                  {completedCount > 0
+                    ? formatSavings(doneOriginalSize, totalCompressedSize)
+                    : '—'}
                 </p>
               </div>
             </div>
@@ -559,25 +563,14 @@ export default function ImageCompressorPage() {
               {allDone && completedCount > 0 && (
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Button
-                    onClick={buildZip}
-                    disabled={zipBlob !== null || zipTooLarge}
+                    onClick={downloadAll}
+                    disabled={isZipping || zipTooLarge}
                     size="lg"
                     className="px-8 text-base"
                   >
                     <Archive className="w-6 h-6" />
-                    {zipBlob ? 'ZIP Ready' : zipTooLarge ? 'ZIP Too Large' : 'Build ZIP'}
+                    {isZipping ? 'Building ZIP...' : zipTooLarge ? 'ZIP Too Large' : 'Download All'}
                   </Button>
-                  {zipBlob && (
-                    <Button
-                      onClick={downloadZip}
-                      variant="outline"
-                      size="lg"
-                      className="px-8"
-                    >
-                      <Download className="w-4 h-4" />
-                      Download ZIP
-                    </Button>
-                  )}
                   {zipTooLarge && (
                     <p className="text-sm text-amber-400">
                       Total exceeds 1 GB. Download individually.
