@@ -183,10 +183,66 @@ export default function ImageCompressorPage() {
         zip.file(task.result.outputName, new Uint8Array(task.result.buffer));
       }
 
-      const blob = await zip.generateAsync({
-        type: 'blob',
+      const stream = zip.generateInternalStream({
+        type: 'uint8array',
         compression: 'DEFLATE',
         compressionOptions: { level: 6 },
+      });
+
+      const showSaveFilePicker = (
+        window as unknown as {
+          showSaveFilePicker?: (opts?: {
+            suggestedName?: string;
+            types?: { description?: string; accept: Record<string, string[]> }[];
+          }) => Promise<{
+            createWritable: () => Promise<{
+              write: (data: Uint8Array) => Promise<void>;
+              close: () => Promise<void>;
+              abort: () => Promise<void>;
+            }>;
+          }>;
+        }
+      ).showSaveFilePicker;
+
+      if (showSaveFilePicker) {
+        let handle;
+        try {
+          handle = await showSaveFilePicker({
+            suggestedName: 'compressed-images.zip',
+            types: [{ description: 'ZIP archive', accept: { 'application/zip': ['.zip'] } }],
+          });
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+          throw err;
+        }
+        const writable = await handle.createWritable();
+        try {
+          await new Promise<void>((resolve, reject) => {
+            let writeChain: Promise<void> = Promise.resolve();
+            stream.on('data', (chunk: Uint8Array) => {
+              writeChain = writeChain.then(() => writable.write(chunk));
+            });
+            stream.on('error', reject);
+            stream.on('end', () => {
+              writeChain.then(() => writable.close()).then(resolve, reject);
+            });
+            stream.resume();
+          });
+        } catch (err) {
+          await writable.abort().catch(() => {});
+          throw err;
+        }
+        return;
+      }
+
+      const chunks: BlobPart[] = [];
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        stream.on('data', (chunk: Uint8Array) =>
+          chunks.push(chunk as unknown as BlobPart)
+        );
+        stream.on('error', reject);
+        stream.on('end', () => resolve(new Blob(chunks, { type: 'application/zip' })));
+        stream.resume();
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
